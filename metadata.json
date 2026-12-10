@@ -1,0 +1,8 @@
+{
+  "name": "pccreate.ir",
+  "description": "پلتفرم تخصصی اسمبل آنلاین، بررسی سازگاری، مقایسه قطعات و محاسبه توان و عملکرد سیستم کامپیوتر",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

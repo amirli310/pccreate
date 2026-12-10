@@ -1,0 +1,105 @@
+-- pccreate.ir Relational Database Schema (MySQL 8 / MariaDB 10.6+ & SQLite compatible)
+CREATE TABLE IF NOT EXISTS parts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(191) NOT NULL UNIQUE,
+  name VARCHAR(255) NOT NULL,
+  brand VARCHAR(100) NOT NULL,
+  category VARCHAR(50) NOT NULL,
+  image_url VARCHAR(500) NOT NULL DEFAULT '',
+  specs_json TEXT NOT NULL,
+  price_toman BIGINT NOT NULL DEFAULT 0,
+  availability VARCHAR(30) NOT NULL DEFAULT 'in_stock',
+  description TEXT NOT NULL,
+  product_url VARCHAR(500) NOT NULL DEFAULT '',
+  is_demo_data TINYINT(1) NOT NULL DEFAULT 1,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(150) NOT NULL,
+  email VARCHAR(191) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role VARCHAR(20) NOT NULL DEFAULT 'user',
+  is_blocked TINYINT(1) NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS saved_builds (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  share_code VARCHAR(40) NOT NULL UNIQUE,
+  user_id INT NULL,
+  title VARCHAR(255) NOT NULL,
+  notes TEXT NOT NULL,
+  part_ids_json TEXT NOT NULL,
+  total_price BIGINT NOT NULL DEFAULT 0,
+  compatibility_status VARCHAR(50) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS user_favorites (
+  user_id INT NOT NULL,
+  part_id INT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, part_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (part_id) REFERENCES parts(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS recommended_systems (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(191) NOT NULL UNIQUE,
+  title VARCHAR(255) NOT NULL,
+  usage_label VARCHAR(100) NOT NULL,
+  usage_type VARCHAR(50) NOT NULL,
+  image_url VARCHAR(500) NOT NULL DEFAULT '',
+  description TEXT NOT NULL,
+  target_budget_toman BIGINT NOT NULL DEFAULT 0,
+  part_ids_json TEXT NOT NULL,
+  is_published TINYINT(1) NOT NULL DEFAULT 1,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS articles (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(191) NOT NULL UNIQUE,
+  title VARCHAR(255) NOT NULL,
+  category VARCHAR(100) NOT NULL,
+  excerpt TEXT NOT NULL,
+  content_html MEDIUMTEXT NOT NULL,
+  image_url VARCHAR(500) NOT NULL DEFAULT '',
+  author VARCHAR(120) NOT NULL,
+  seo_title VARCHAR(255) NOT NULL,
+  seo_description VARCHAR(320) NOT NULL,
+  read_time_minutes INT NOT NULL DEFAULT 5,
+  is_published TINYINT(1) NOT NULL DEFAULT 1,
+  published_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS game_benchmarks (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(191) NOT NULL UNIQUE,
+  title VARCHAR(191) NOT NULL,
+  genre VARCHAR(80) NOT NULL,
+  base_fps_1080p_ultra INT NOT NULL,
+  cpu_weight DOUBLE NOT NULL,
+  gpu_weight DOUBLE NOT NULL,
+  min_ram_gb INT NOT NULL,
+  recommended_ram_gb INT NOT NULL,
+  source_label VARCHAR(200) NOT NULL,
+  confidence VARCHAR(40) NOT NULL DEFAULT 'متوسط'
+);
+
+CREATE TABLE IF NOT EXISTS activity_logs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  actor VARCHAR(120) NOT NULL,
+  action VARCHAR(255) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS site_settings (
+  setting_key VARCHAR(100) PRIMARY KEY,
+  setting_value TEXT NOT NULL
+);
